@@ -3,10 +3,12 @@ import asyncio
 from langchain.agents import create_agent
 from langchain.agents.middleware import ToolCallLimitMiddleware, ModelCallLimitMiddleware
 from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import AIMessage
 
 from finscope.agents.web_research.context import WebResearchContext
-from finscope.agents.web_research.middleware import handle_tool_errors
+from finscope.agents.web_research.middleware import handle_tool_errors, filter_available_tools, deduplicate_tool_calls
 from finscope.agents.web_research.prompts import research_prompt
+from finscope.agents.web_research.schema import WebResearchResult
 from finscope.agents.web_research.settings import WebResearchAgentSettings
 from finscope.agents.web_research.state import WebResearchState
 from finscope.agents.web_research.tools import build_web_research_tools
@@ -30,9 +32,12 @@ def build_web_research_agent(
         ),
         state_schema=WebResearchState,
         context_schema=WebResearchContext,
+        response_format=WebResearchResult,
         middleware=[
             research_prompt,
             handle_tool_errors,
+            filter_available_tools,
+            deduplicate_tool_calls,
             ToolCallLimitMiddleware(
                 tool_name="web_search",
                 run_limit=5,
@@ -78,11 +83,22 @@ async def main():
                 ]
             },
             context=WebResearchContext(),
-            config={"recursion_limit": 30},
+            config={"recursion_limit": 100},
         )
 
         for message in result["messages"]:
             message.pretty_print()
+
+        print(result.get("structured_response"))
+
+        last_ai_message = next(
+            message
+            for message in reversed(result["messages"])
+            if isinstance(message, AIMessage)
+        )
+
+        print(last_ai_message.usage_metadata)
+        print(last_ai_message.response_metadata)
 
 
 if __name__ == "__main__":

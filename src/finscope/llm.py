@@ -18,6 +18,7 @@ def create_chat_model(
                 api_key=settings.api_key,
                 temperature=settings.temperature,
                 timeout=settings.timeout_seconds,
+                max_tokens=settings.max_tokens,
             )
 
         case "openai":
@@ -26,6 +27,7 @@ def create_chat_model(
                 api_key=settings.api_key,
                 temperature=settings.temperature,
                 timeout=settings.timeout_seconds,
+                max_tokens=settings.max_tokens,
             )
 
         case "google":
@@ -35,6 +37,7 @@ def create_chat_model(
                 temperature=settings.temperature,
                 timeout=settings.timeout_seconds,
                 client_args={"trust_env": False},
+                max_tokens=settings.max_tokens,
             )
 
         case "nvidia":
@@ -43,6 +46,7 @@ def create_chat_model(
                 api_key=settings.api_key,
                 temperature=settings.temperature,
                 timeout=settings.timeout_seconds,
+                max_tokens=settings.max_tokens,
             )
 
         case "ollama":

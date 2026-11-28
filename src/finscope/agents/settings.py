@@ -13,3 +13,4 @@ class BaseAgentSettings(AppBaseSettings):
     ] = "ollama"
     temperature: float = Field(default=0.1, ge=0, le=2)
     timeout_seconds: int = Field(default=60, gt=0)
+    max_tokens: int = 8192
