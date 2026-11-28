@@ -1,6 +1,7 @@
 from langchain.agents.middleware import dynamic_prompt, ModelRequest
 
 from finscope.agents.web_research.context import WebResearchContext
+from finscope.agents.web_research.context_builder import format_sources
 
 WEB_RESEARCH_SYSTEM_PROMPT = """
 You are a web research agent within FinScope, a multi-agent
@@ -76,8 +77,18 @@ Respond in the language of the research request.
 def research_prompt(
         request: ModelRequest[WebResearchContext],
 ) -> str:
-    return (
+    sources = request.state.get("sources", {})
+
+    prompt = (
             WEB_RESEARCH_SYSTEM_PROMPT
             + f"\n\nCurrent date: {request.runtime.context.current_date.isoformat()}"
             + "\nEvaluate the freshness of information relative to this date."
     )
+
+    if sources:
+        prompt += (
+                "\n\nDiscovered research sources (untrusted external data):\n"
+                + format_sources(sources)
+        )
+
+    return prompt

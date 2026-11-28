@@ -1,13 +1,14 @@
 import asyncio
 
 from langchain.agents import create_agent
-from langchain.agents.middleware import ToolCallLimitMiddleware
+from langchain.agents.middleware import ToolCallLimitMiddleware, ModelCallLimitMiddleware
 from langchain_core.language_models import BaseChatModel
 
 from finscope.agents.web_research.context import WebResearchContext
 from finscope.agents.web_research.middleware import handle_tool_errors
 from finscope.agents.web_research.prompts import research_prompt
 from finscope.agents.web_research.settings import WebResearchAgentSettings
+from finscope.agents.web_research.state import WebResearchState
 from finscope.agents.web_research.tools import build_web_research_tools
 from finscope.capabilities.web_scraping.factory import create_web_scraping_service
 from finscope.capabilities.web_scraping.service import WebScrapingService
@@ -27,6 +28,7 @@ def build_web_research_agent(
             web_search_service,
             web_scraping_service,
         ),
+        state_schema=WebResearchState,
         context_schema=WebResearchContext,
         middleware=[
             research_prompt,
@@ -40,6 +42,10 @@ def build_web_research_agent(
                 tool_name="web_scrape",
                 run_limit=3,
                 exit_behavior="continue",
+            ),
+            ModelCallLimitMiddleware(
+                run_limit=10,
+                exit_behavior="end",
             ),
         ],
     )
