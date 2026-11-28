@@ -9,7 +9,7 @@ class BaseAgentSettings(AppBaseSettings):
     api_key: SecretStr | None = None
     model: str
     provider: Literal[
-        "ollama", "groq", "openai", "google"
+        "ollama", "groq", "openai", "google", "nvidia"
     ] = "ollama"
     temperature: float = Field(default=0.1, ge=0, le=2)
     timeout_seconds: int = Field(default=60, gt=0)
